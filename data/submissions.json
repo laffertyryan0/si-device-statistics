@@ -1,0 +1,479 @@
+{
+  "generatedNote": "Curated seed batch of 7 study-guide scaffolds across 510(k), De Novo, and PMA pathways. Numerical sample sizes and performance estimates are intentionally omitted until transcribed from the retrieved FDA summary PDFs; see each submission's missingDataAudit.",
+  "submissions": [
+    {
+      "id": "idx-dr",
+      "submissionNumber": "DEN180001",
+      "deviceName": "IDx-DR",
+      "manufacturer": "IDx, LLC (Digital Diagnostics)",
+      "specialty": "Ophthalmology",
+      "pathway": "De Novo",
+      "decisionDate": "2018-04-11",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "Autonomous AI system intended to detect more-than-mild diabetic retinopathy in retinal images from adults with diabetes in primary-care settings without a clinician interpreting the image. Verify exact wording in the De Novo Decision Summary.",
+      "studyDesign": {
+        "design": "Prospective, multicenter pivotal diagnostic accuracy study in primary-care sites testing sensitivity and specificity against pre-specified performance goals.",
+        "cohort": "Adults with diabetes and no prior diabetic retinopathy diagnosis, imaged with a specified fundus camera by primary-care operators.",
+        "referenceStandard": "Stereoscopic fundus photography graded by a certified reading center (ETDRS protocol).",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "sensitivity-specificity",
+          "name": "Sensitivity / specificity with exact CIs",
+          "description": "Primary estimands are sensitivity and specificity for more-than-mild diabetic retinopathy at a locked operating point, compared against pre-specified lower-bound performance goals.",
+          "formula": "\\widehat{Se}=\\frac{TP}{TP+FN},\\qquad \\widehat{Sp}=\\frac{TN}{TN+FP}"
+        },
+        {
+          "slug": "subgroup-bias",
+          "name": "Subgroup & bias analysis",
+          "description": "Performance stratified by site, operator, and demographic subgroup to probe spectrum and acquisition bias.",
+          "formula": null
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "Why a locked operating point matters for autonomous diagnosis",
+          "body": "Unlike assistive CAD, an autonomous device issues the diagnostic output itself, so the decision threshold is part of the device. Sensitivity and specificity must be estimated at that frozen threshold on an independent cohort; post-hoc threshold tuning invalidates binomial confidence intervals.",
+          "formula": "P(\\widehat{Se}\\ge Se_0 \\mid Se) \\text{ evaluated at the pre-specified goal } Se_0",
+          "assumptions": [
+            "Threshold and model weights frozen prior to pivotal data collection",
+            "Reading-center grades independent of device output",
+            "Enrolled case spectrum matches the intended-use primary-care population"
+          ],
+          "replication": {
+            "r": "binom.test(tp, tp + fn) for exact Clopper-Pearson intervals, or prop.test() for score intervals.",
+            "python": "statsmodels.stats.proportion.proportion_confint(tp, tp + fn, method='beta')"
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "Model version and decision threshold locked before pivotal enrollment",
+        "Camera model and operator training protocol specified",
+        "Reading-center grading protocol cited",
+        "Imageability (ungradable rate) reported alongside accuracy"
+      ],
+      "missingDataAudit": [
+        "Exact enrolled and evaluable sample sizes, sensitivity/specificity point estimates, and 95% CIs have not yet been transcribed from the DEN180001 Decision Summary PDF.",
+        "Per-site and demographic subgroup denominators have not yet been transcribed.",
+        "Verify all details against the official DEN180001 Decision Summary before citing."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Artificial Intelligence-Enabled Device Software Functions — Lifecycle Management and Marketing Submission Recommendations",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing"
+        },
+        {
+          "title": "FDA: Statistical Guidance on Reporting Results from Studies Evaluating Diagnostic Tests",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/statistical-guidance-reporting-results-studies-evaluating-diagnostic-tests"
+        }
+      ]
+    },
+    {
+      "id": "viz-lvo",
+      "submissionNumber": "DEN170073",
+      "deviceName": "Viz LVO (ContaCT)",
+      "manufacturer": "Viz.ai, Inc.",
+      "specialty": "Neurology",
+      "pathway": "De Novo",
+      "decisionDate": "2018-02-13",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "Computer-assisted triage (CADt) software that analyzes CT angiography images, flags suspected large-vessel occlusion stroke, and notifies specialists in parallel with standard care. Verify exact wording in the Decision Summary.",
+      "studyDesign": {
+        "design": "Retrospective standalone flagging study on archived CTA cases plus workflow (time-to-notification) characterization.",
+        "cohort": "Archived head CTA examinations with and without large-vessel occlusion.",
+        "referenceStandard": "Expert neuroradiologist interpretation of the CTA.",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "sensitivity-specificity",
+          "name": "Standalone sensitivity / specificity",
+          "description": "Case-level flagging accuracy versus expert reads; the clinical estimand is earlier specialist notification rather than replacement of diagnosis.",
+          "formula": "\\widehat{Se}=\\frac{TP}{TP+FN}"
+        },
+        {
+          "slug": "time-to-notification",
+          "name": "Time-to-notification analysis",
+          "description": "Distribution of time from image availability to specialist notification, summarized with median/IQR and compared with standard workflow.",
+          "formula": null
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "CADt estimands: why triage is not diagnosis",
+          "body": "For triage-and-notification devices FDA evaluates whether the flag is accurate and fast enough to prioritize review while standard interpretation still occurs for every case. False negatives delay prioritization rather than removing a case from the worklist, which alters the clinical risk profile and acceptable performance margins.",
+          "formula": null,
+          "assumptions": [
+            "All cases still receive standard-of-care clinical interpretation",
+            "Notification timestamps are recorded without informative missingness"
+          ],
+          "replication": {
+            "r": "wilcox.test(time_ai, time_standard, paired = TRUE) for paired workflow intervals.",
+            "python": "scipy.stats.wilcoxon(ai_times, standard_times)"
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "Included and excluded occlusion locations explicitly listed",
+        "Time-zero definition (image-complete vs. series-available) stated",
+        "Non-flagged cases remain in standard review queue"
+      ],
+      "missingDataAudit": [
+        "Sample size, sensitivity, specificity, and 95% CIs have not yet been transcribed from the DEN170073 Decision Summary PDF.",
+        "Time-to-notification summary statistics have not yet been transcribed."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Clinical Performance Assessment — Computer-Assisted Detection Devices Applied to Radiology Images and Radiology Device Data",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-performance-assessment-considerations-computer-assisted-detection-devices-applied-radiology"
+        }
+      ]
+    },
+    {
+      "id": "ge-critical-care-suite",
+      "submissionNumber": "K183182",
+      "deviceName": "Critical Care Suite (pneumothorax triage)",
+      "manufacturer": "GE Healthcare",
+      "specialty": "Radiology",
+      "pathway": "510(k)",
+      "decisionDate": "2019-09-12",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "On-device AI on a mobile X-ray system that triages frontal chest radiographs with suspected pneumothorax for prioritized review (CADt). Verify exact submission ID and cleared indication in the 510(k) Summary.",
+      "studyDesign": {
+        "design": "Retrospective standalone ROC study on enriched chest radiograph sets, paired with predicate comparison supporting substantial equivalence.",
+        "cohort": "Frontal chest radiographs with and without pneumothorax; enrichment prevalence differs from clinical prevalence.",
+        "referenceStandard": "Radiologist ground-truth panel.",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "roc-auc",
+          "name": "ROC / AUC",
+          "description": "Ranking performance across thresholds summarized by AUC with a CI, paired with operating-point sensitivity and specificity.",
+          "formula": "\\mathrm{AUC}=P(S_{+} > S_{-})"
+        },
+        {
+          "slug": "subgroup-bias",
+          "name": "Subgroup & bias analysis",
+          "description": "Performance stratified by projection (AP/PA), patient position, and pneumothorax size, where small pneumothoraces are a key failure mode.",
+          "formula": null
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "Enrichment and the prevalence trap",
+          "body": "Standalone validation studies commonly enrich positives well above clinical prevalence. Sensitivity and specificity are prevalence-invariant in expectation, whereas positive predictive value (PPV) drops sharply at low clinical prevalence, driving real-world alert fatigue.",
+          "formula": "\\mathrm{PPV}=\\frac{Se\\cdot\\pi}{Se\\cdot\\pi+(1-Sp)(1-\\pi)}",
+          "assumptions": [
+            "Disease severity spectrum within positives is representative, not merely overall prevalence",
+            "Ground-truthing avoids differential verification bias"
+          ],
+          "replication": {
+            "r": "pROC::roc(response, predictor); pROC::ci.auc() for DeLong or bootstrap CIs.",
+            "python": "sklearn.metrics.roc_auc_score(y, scores) with patient-level bootstrap CIs."
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "Enrichment fraction disclosed",
+        "Predicate device and substantial-equivalence comparison identified",
+        "Failure analysis by pneumothorax size included"
+      ],
+      "missingDataAudit": [
+        "Submission number, decision date, sample size, AUC, and operating-point metrics must be verified against the 510(k) Summary PDF in the FDA PMN database.",
+        "510(k) Summaries frequently omit CIs and subgroup denominators — flagged here rather than reconstructed."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Clinical Performance Assessment — Computer-Assisted Detection Devices Applied to Radiology Images and Radiology Device Data",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-performance-assessment-considerations-computer-assisted-detection-devices-applied-radiology"
+        }
+      ]
+    },
+    {
+      "id": "caption-guidance",
+      "submissionNumber": "DEN190040",
+      "deviceName": "Caption Guidance",
+      "manufacturer": "Caption Health, Inc.",
+      "specialty": "Cardiovascular",
+      "pathway": "De Novo",
+      "decisionDate": "2020-02-07",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "AI guidance software that coaches healthcare professionals without prior ultrasound experience to acquire diagnostic-quality transthoracic echocardiography views. Verify exact wording in the Decision Summary.",
+      "studyDesign": {
+        "design": "Prospective study in which novice operators acquired standard echo views using the software while blinded expert cardiologists graded diagnostic quality.",
+        "cohort": "Patients undergoing transthoracic echocardiography; novice operators without formal sonography training.",
+        "referenceStandard": "Blinded expert panel grading of acquired clips for diagnostic quality and assessability of cardiac parameters.",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "inter-reader-agreement",
+          "name": "Reader agreement & diagnostic-quality endpoints",
+          "description": "Primary endpoint is the proportion of studies rated diagnostic-quality by blinded experts, complemented by inter-reader agreement statistics.",
+          "formula": "\\kappa=\\frac{p_o-p_e}{1-p_e}"
+        },
+        {
+          "slug": "sensitivity-specificity",
+          "name": "Downstream diagnostic accuracy",
+          "description": "Assessment of whether novice-acquired clips yield comparable clinical assessments (e.g., ejection fraction category) to expert-acquired studies.",
+          "formula": null
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "Clustered endpoints when the device guides image acquisition",
+          "body": "Multiple echo views or clips collected from the same patient (and by the same operator) are positively correlated. Treating views as independent observations underestimates variance and produces anti-conservative confidence intervals; GEE or mixed-effects models account for clustering.",
+          "formula": "\\mathrm{Var}_{\\text{cluster}}(\\hat p) \\approx \\frac{p(1-p)}{n}\\bigl[1+(m-1)\\rho\\bigr]",
+          "assumptions": [
+            "Intra-patient (and potentially intra-operator) correlation rho > 0 modeled explicitly",
+            "Expert graders blinded to operator identity and software usage"
+          ],
+          "replication": {
+            "r": "geepack::geeglm(diagnostic ~ 1, id = patient, family = binomial, corstr = 'exchangeable').",
+            "python": "statsmodels.genmod.generalized_estimating_equations.GEE with groups=patient_id."
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "Unit of analysis (clip vs. view vs. patient) and clustering adjustment stated",
+        "Operator background matches device labeling",
+        "Blinding of expert quality graders documented"
+      ],
+      "missingDataAudit": [
+        "Patient count, operator count, and diagnostic-quality proportions with 95% CIs have not yet been transcribed from the DEN190040 Decision Summary PDF.",
+        "Inter-reader agreement metrics (kappa / ICC) have not yet been transcribed."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Statistical Guidance on Reporting Results from Studies Evaluating Diagnostic Tests",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/statistical-guidance-reporting-results-studies-evaluating-diagnostic-tests"
+        }
+      ]
+    },
+    {
+      "id": "gi-genius",
+      "submissionNumber": "DEN200055",
+      "deviceName": "GI Genius",
+      "manufacturer": "Cosmo Artificial Intelligence, Ltd. (Medtronic)",
+      "specialty": "Gastroenterology",
+      "pathway": "De Novo",
+      "decisionDate": "2021-04-09",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "Computer-aided detection (CADe) system that highlights regions of the colon mucosa with suspected colorectal polyps or lesions during real-time colonoscopy. Verify exact wording in the Decision Summary.",
+      "studyDesign": {
+        "design": "Randomized controlled trial comparing colonoscopy with vs. without CADe assistance, paired with standalone video-based detection testing.",
+        "cohort": "Adults undergoing screening or surveillance colonoscopy.",
+        "referenceStandard": "Endoscopist resection with histopathology confirmation; adjudicated video ground truth for standalone testing.",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "randomized-adr",
+          "name": "Randomized comparison of adenoma detection rate",
+          "description": "Patient-level adenoma detection rate (ADR) compared across randomized arms, complemented by per-lesion sensitivity and false-positive rate.",
+          "formula": "\\mathrm{ADR}=\\frac{\\#\\text{ patients with }\\ge1\\text{ adenoma}}{\\#\\text{ patients scoped}}"
+        },
+        {
+          "slug": "froc-jafroc",
+          "name": "FROC / lesion-level analysis",
+          "description": "Lesion-level sensitivity versus false positives per procedure; lesions cluster within patients, requiring patient-level resampling for valid CIs.",
+          "formula": null
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "Patient-level ADR vs. clustered lesion-level sensitivity",
+          "body": "ADR is a patient-level binary outcome analyzable via a two-proportion comparison or mixed logistic model adjusting for endoscopist and site. Per-lesion sensitivity is clustered within patients, so bootstrap resampling must sample patient IDs rather than individual polyps.",
+          "formula": "\\mathrm{logit}\\,P(\\mathrm{adenoma}) = \\beta_0 + \\beta_1\\,\\mathrm{CADe} + u_{\\text{endoscopist}}",
+          "assumptions": [
+            "Randomization balances endoscopist skill across study arms",
+            "Withdrawal time and bowel preparation quality tracked as potential confounders"
+          ],
+          "replication": {
+            "r": "boot::boot(patients, stat_fn, R = 2000, strata = arm) resampling patient IDs.",
+            "python": "Resample patient IDs with numpy.random.default_rng and recompute per-lesion sensitivity per replicate."
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "Randomization scheme and endoscopist clustering described",
+        "False positives summarized per procedure, not solely per video frame",
+        "Histopathology confirmation reported for resected lesions"
+      ],
+      "missingDataAudit": [
+        "Trial sample size, ADR by arm, and 95% CIs have not yet been transcribed from the DEN200055 Decision Summary PDF.",
+        "Standalone video-study denominators and false-positive rates have not yet been transcribed."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Clinical Performance Assessment — Computer-Assisted Detection Devices Applied to Radiology Images and Radiology Device Data",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-performance-assessment-considerations-computer-assisted-detection-devices-applied-radiology"
+        },
+        {
+          "title": "FDA: Marketing Submission Recommendations for a Predetermined Change Control Plan (PCCP)",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence"
+        }
+      ]
+    },
+    {
+      "id": "paige-prostate",
+      "submissionNumber": "DEN200080",
+      "deviceName": "Paige Prostate",
+      "manufacturer": "Paige.AI, Inc.",
+      "specialty": "Pathology",
+      "pathway": "De Novo",
+      "decisionDate": "2021-09-21",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "AI software that identifies areas of prostate needle-biopsy whole-slide images suspicious for cancer to assist pathologist review. Verify exact wording in the Decision Summary.",
+      "studyDesign": {
+        "design": "Multi-reader multi-case (MRMC) crossover reader study where pathologists read slides with and without AI assistance after a washout period, alongside standalone slide-level testing.",
+        "cohort": "Digitized prostate needle-biopsy whole-slide images spanning cancer and benign mimickers.",
+        "referenceStandard": "Expert genitourinary pathologist consensus adjudication.",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "mrmc-obuchowski-rockette",
+          "name": "MRMC / Obuchowski–Rockette analysis",
+          "description": "Reader-averaged AUC (or sensitivity/specificity) difference between aided and unaided reading, treating both readers and cases as random effects.",
+          "formula": "\\widehat{\\Delta}=\\bar\\theta_{\\text{aided}}-\\bar\\theta_{\\text{unaided}}"
+        },
+        {
+          "slug": "roc-auc",
+          "name": "Standalone ROC / AUC",
+          "description": "Slide-level discrimination of the standalone algorithm contextualizing the aided-reader clinical endpoint.",
+          "formula": "\\mathrm{AUC}=P(S_{+} > S_{-})"
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "Obuchowski–Rockette variance for MRMC studies",
+          "body": "When every reader evaluates every case under both modalities, scores correlate across readers (shared cases) and across modalities (shared reader-case pairs). Obuchowski–Rockette / Dorfman–Berbaum–Metz ANOVA estimates variance of the reader-averaged modality difference while preserving both random effects; ignoring reader variance overstates statistical significance.",
+          "formula": "F = \\frac{MS_{\\text{modality}}}{MS_{\\text{modality}\\times\\text{reader}}+\\max(MS_{\\text{modality}\\times\\text{case}}-MS_{\\text{error}},0)}",
+          "assumptions": [
+            "Readers and cases sampled from the target generalization populations",
+            "Washout period sufficient to prevent case-memory carryover",
+            "Figure of merit (e.g., Wilcoxon AUC) pre-specified"
+          ],
+          "replication": {
+            "r": "RJafroc::StSignificanceTesting(data, FOM = 'Wilcoxon', method = 'OR').",
+            "python": "Export reader x case x modality ratings for RJafroc, or run a two-way reader-and-case cluster bootstrap as a sensitivity check."
+          }
+        },
+        {
+          "title": "Two-way cluster bootstrapping for reader studies",
+          "body": "Resampling reader IDs and case IDs independently with replacement provides a transparent nonparametric sensitivity check for MRMC modality differences.",
+          "formula": null,
+          "assumptions": [
+            "Independent resampling of readers and cases approximates the crossed random-effects structure"
+          ],
+          "replication": {
+            "r": "Resample reader and case indices with replacement over >= 2000 replicates and take percentile CIs.",
+            "python": "Use numpy.random.default_rng to resample reader and case axes of the score matrix and compute mean aided-minus-unaided AUC per replicate."
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "Reader count, case count, and pathologist experience range reported",
+        "Washout duration and reading-order randomization described",
+        "Figure of merit and MRMC variance estimator named (OR / DBM)"
+      ],
+      "missingDataAudit": [
+        "Reader/case counts, AUCs, aided-vs-unaided differences, and 95% CIs have not yet been transcribed from the DEN200080 Decision Summary PDF.",
+        "Standalone slide-level estimates have not yet been transcribed."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Clinical Performance Assessment — Computer-Assisted Detection Devices Applied to Radiology Images and Radiology Device Data",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-performance-assessment-considerations-computer-assisted-detection-devices-applied-radiology"
+        },
+        {
+          "title": "FDA: Statistical Guidance on Reporting Results from Studies Evaluating Diagnostic Tests",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/statistical-guidance-reporting-results-studies-evaluating-diagnostic-tests"
+        }
+      ]
+    },
+    {
+      "id": "seno-imagio",
+      "submissionNumber": "P200003",
+      "deviceName": "Imagio Breast Imaging System (SenoGram)",
+      "manufacturer": "Seno Medical Instruments, Inc.",
+      "specialty": "Radiology",
+      "pathway": "PMA",
+      "decisionDate": "2021-01-11",
+      "summaryUrl": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm",
+      "fdaListingUrl": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices",
+      "indications": "Opto-acoustic/ultrasound breast imaging system with an AI decision-support output (SenoGram) to assist assessment of breast masses and help reduce benign biopsies. Verify exact indication in the PMA SSED.",
+      "studyDesign": {
+        "design": "Pivotal MRMC reader study comparing conventional ultrasound versus OA/US + SenoGram within a PMA clinical program documented in the SSED.",
+        "cohort": "Women with breast masses scheduled for diagnostic workup or biopsy.",
+        "referenceStandard": "Histopathology for biopsied masses and clinical follow-up for non-biopsied masses.",
+        "sampleSize": null
+      },
+      "statisticalMethods": [
+        {
+          "slug": "mrmc-obuchowski-rockette",
+          "name": "MRMC / Obuchowski–Rockette analysis",
+          "description": "Reader-averaged modality difference in AUC and paired sensitivity/specificity endpoints supporting PMA effectiveness.",
+          "formula": "\\widehat\\Delta_{\\mathrm{AUC}}=\\bar\\theta_{\\text{OA/US}}-\\bar\\theta_{\\text{US}}"
+        },
+        {
+          "slug": "calibration",
+          "name": "Calibration of AI risk output",
+          "description": "Agreement between predicted malignancy probability and observed cancer frequency; discrimination (AUC) alone does not establish safety of a low-risk threshold for biopsy avoidance.",
+          "formula": "\\mathrm{logit}\\,P(Y=1)=\\alpha+\\beta\\,\\mathrm{logit}(\\hat p),\\quad \\text{ideal: }\\alpha=0,\\ \\beta=1"
+        }
+      ],
+      "performance": [],
+      "deepDives": [
+        {
+          "title": "Non-inferiority on sensitivity paired with superiority on specificity",
+          "body": "Biopsy-reduction adjuncts typically aim to increase specificity while preserving sensitivity within a clinically justified non-inferiority margin. Both hypotheses are evaluated on reader-averaged MRMC estimands with pre-specified multiplicity control.",
+          "formula": "H_0^{Se}: \\Delta_{Se}\\le -\\delta \\quad\\text{and}\\quad H_0^{Sp}: \\Delta_{Sp}\\le 0",
+          "assumptions": [
+            "Non-inferiority margin delta clinically justified prior to data lock",
+            "Reader-averaged estimands analyzed with an MRMC variance model",
+            "Biopsy verification does not differentially depend on imaging modality"
+          ],
+          "replication": {
+            "r": "RJafroc for reader-averaged AUC differences; two-way reader-case bootstrap for paired sensitivity/specificity margins.",
+            "python": "Joint reader-and-case bootstrap of paired sensitivity and specificity differences compared against -delta and 0."
+          }
+        }
+      ],
+      "reproducibilityChecklist": [
+        "PMA SSED identified as primary source document",
+        "Non-inferiority margin and clinical justification quoted from SSED",
+        "Biopsy and follow-up verification protocol described"
+      ],
+      "missingDataAudit": [
+        "Reader/case counts, AUC and sensitivity/specificity differences, 95% CIs, and the exact non-inferiority margin have not yet been transcribed from the P200003 SSED PDF.",
+        "Calibration plots/metrics for SenoGram are not yet transcribed and must be checked against the SSED."
+      ],
+      "guidance": [
+        {
+          "title": "FDA: Artificial Intelligence-Enabled Device Software Functions — Lifecycle Management and Marketing Submission Recommendations",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing"
+        },
+        {
+          "title": "FDA: Marketing Submission Recommendations for a Predetermined Change Control Plan (PCCP)",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence"
+        }
+      ]
+    }
+  ]
+}
