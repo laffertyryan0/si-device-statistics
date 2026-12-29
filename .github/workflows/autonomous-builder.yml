@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  AI_MODEL: openrouter/openrouter/free
-  # AI_MODEL: openrouter/openrouter/auto-code # Paid coding router
+  # AI_MODEL: openrouter/openrouter/free
+  AI_MODEL: openrouter/openrouter/auto-code # Paid coding router
   AUTO_MERGE: 'true'
 
 permissions:
