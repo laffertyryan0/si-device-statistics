@@ -104,5 +104,17 @@ class TestSubmissionsData(unittest.TestCase):
         self.assertEqual(validate_data.validate({"submissions": [s510, spma]}), [])
 
 
+class TestSiteCopy(unittest.TestCase):
+    def test_index_avoids_explicit_audience_labeling(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8").lower()
+        for phrase in (
+            "written for",
+            "graduate-level statisticians",
+            "biostatistics students",
+            "regulatory professionals",
+        ):
+            self.assertNotIn(phrase, html)
+
+
 if __name__ == "__main__":
     unittest.main()

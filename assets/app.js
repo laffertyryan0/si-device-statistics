@@ -73,7 +73,7 @@ function renderIndex(initialMethod = "") {
 
   app.innerHTML = `
     <div class="stats">
-      <div class="stat"><b>${DATA.length}</b>seed submissions</div>
+      <div class="stat"><b>${DATA.length}</b>submissions</div>
       <div class="stat"><b>${specialties.length}</b>specialties</div>
       <div class="stat"><b>${methods.length}</b>statistical methods</div>
       <div class="stat"><b>${esc(counts)}</b>by pathway</div>
