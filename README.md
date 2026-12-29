@@ -1,6 +1,61 @@
-# Project name
+# FDA AI/SI Device Validation Atlas
 
-Project-specific documentation belongs here. The development agent will maintain this section with the project overview, features, installation, usage, architecture, and other relevant details as the project evolves.
+An appealing, static-first educational web application for graduate-level statisticians, biostatistics students, and regulatory professionals to learn the statistical methodologies, trial designs, and FDA regulatory frameworks needed to reproduce validation studies behind FDA-authorized Super Intelligence (SI) / AI-enabled medical devices.
+
+Each FDA submission has a dedicated study-guide page with:
+- **Overview & Regulatory Pathway** (510(k), De Novo, or PMA)
+- **Study Design & Cohort**
+- **Statistical Methods & Estimands** (rendered with KaTeX math notation, with graceful fallback to raw TeX offline)
+- **Performance (as reported)**
+- **Deep-Dive Droppers** (expandable `<details>` accordions covering formulas, assumptions, and R/Python replication notes for advanced methods such as MRMC / Obuchowski–Rockette, FROC/JAFROC, ROC/AUC enrichment, calibration, subgroup/bias analysis, and two-way cluster bootstrapping)
+- **Reproducibility Checklist**
+- **Missing Data Audit** (explicitly flagging omitted or not-yet-transcribed sample sizes, CIs, and margins)
+- **Relevant FDA Guidance** links
+
+**Grounding rule:** numerical sample sizes and performance estimates are displayed only after transcription from the linked FDA 510(k) Summary, De Novo Decision Summary, or PMA SSED PDF. The seed catalog intentionally omits unverified numbers rather than imputing them.
+
+## Features
+
+- **100% static & zero recurring cost:** plain HTML/CSS/JS + cached `data/submissions.json`. No backend server, no database, and no runtime LLM or openFDA calls per visitor.
+- **Search & multi-facet filters:** full-text search plus filters by specialty, regulatory pathway, decision year, and statistical method, with clickable method tags across submissions.
+- **Representative seed batch:** 7 submissions spanning 510(k), De Novo, and PMA across Ophthalmology, Neurology, Radiology, Cardiovascular, Gastroenterology, and Pathology.
+- **Offline ingestion & grounding validator:** Python 3 stdlib-only scripts (`scripts/ingest.py`, `scripts/validate_data.py`) to pull openFDA 510(k) and PMA metadata into schema-valid skeleton study guides and enforce schema + grounding rules.
+
+## Quick start
+
+```bash
+python3 -m http.server 8000   # then open http://localhost:8000
+python3 scripts/validate_data.py
+python3 -m unittest discover -s tests -v
+```
+
+Opening `index.html` directly via `file://` will fail because browsers block `fetch()` of `data/submissions.json`; serve the directory over HTTP as shown above.
+
+## Offline data pipeline
+
+1. **Fetch metadata:** run `python3 scripts/ingest.py --openfda-510k K183182` or `--openfda-pma P200003` to append a schema-valid skeleton entry to `data/submissions.json`. An optional `OPENFDA_API_KEY` is read from the environment only (see `env.example`; copy to `.env` locally and never commit `.env`).
+2. **Ground in FDA PDFs:** retrieve the 510(k) Summary, De Novo Decision Summary, or PMA SSED PDF, transcribe study design, sample size, and performance estimates *with 95% CIs*, and document any omissions in `missingDataAudit`.
+3. **Validate:** run `python3 scripts/validate_data.py` and `python3 -m unittest discover -s tests -v`.
+4. **Publish:** commit `data/submissions.json`; no build step is required.
+
+## Architecture
+
+| Component | File(s) |
+| --- | --- |
+| Static UI (index, filters, hash-routed study pages, droppers, KaTeX) | `index.html`, `assets/app.js`, `assets/styles.css` |
+| Version-controlled study-guide dataset | `data/submissions.json` |
+| Offline openFDA ingestion & schema/grounding validator (stdlib only) | `scripts/ingest.py`, `scripts/validate_data.py` |
+| Automated tests (`unittest` / `pytest` compatible) | `tests/test_data.py` |
+| Environment variable template & GitHub Pages marker | `env.example`, `.nojekyll` |
+
+## Deployment (100% free static hosting)
+
+- **GitHub Pages:** push to GitHub → **Settings → Pages** → deploy from the default branch root (`/`). `.nojekyll` is included.
+- **Cloudflare Pages / Netlify / Vercel:** connect the repository with **no build command** and output/publish directory `.` (repository root).
+
+## Limitations
+
+Seed entries are educational study-guide scaffolds awaiting PDF transcription of exact sample sizes and performance estimates (flagged in each entry's Missing Data Audit). Educational resource only; not regulatory advice.
 
 <!-- AUTONOMOUS_BUILDER_GUIDE: Keep this marker and the guide below intact. -->
 

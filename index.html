@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDA AI/SI Device Validation Atlas</title>
+<meta name="description" content="Graduate-level study guides to the statistical validation behind FDA-authorized AI-enabled medical devices.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <p class="eyebrow">Static-first &middot; Zero backend &middot; No per-visitor API calls</p>
+    <h1><a href="#/">FDA AI/SI Device Validation Atlas</a></h1>
+    <p class="lede">Study guides to the statistical methodologies, trial designs, and FDA
+    regulatory frameworks behind FDA-authorized AI-enabled medical devices &mdash; written
+    for graduate-level statisticians, biostatistics students, and regulatory professionals.</p>
+    <p class="grounding-note"><strong>Grounding rule:</strong> numerical sample sizes and
+    performance estimates are displayed only after transcription from the linked FDA summary
+    PDF. Unverified or omitted details are explicitly flagged in each page&rsquo;s
+    <em>Missing Data Audit</em> rather than imputed.</p>
+  </div>
+</header>
+
+<main class="wrap" id="app" aria-live="polite">
+  <p class="loading">Loading submission data&hellip;</p>
+</main>
+
+<footer class="site-footer wrap">
+  <p>Educational use only; not regulatory advice. Always verify details against the linked
+  FDA 510(k) Summary, De Novo Decision Summary, or PMA SSED before citing.</p>
+  <p>Serve locally with <code>python3 -m http.server 8000</code> (browsers block
+  <code>fetch()</code> from <code>file://</code> URLs).</p>
+</footer>
+</body>
+</html>
