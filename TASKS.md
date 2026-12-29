@@ -36,9 +36,9 @@ The autonomous agent must programmatically retrieve, parse, and ground content u
   * [x] Offline openFDA ingestion (`scripts/ingest.py` for 510(k) and PMA skeletons, env-only API key) and schema/grounding validator (`scripts/validate_data.py`).
   * [x] Offline test suite (`tests/test_data.py`, stdlib `unittest` and `pytest`-compatible).
   * [x] Zero-cost static deployment guide in `README.md`, plus `.nojekyll` and `env.example`.
+* [x] **Edit language on site** — removed explicit target-audience labeling from `README.md` and `index.html` (meta description and header), refined header eyebrow/grounding/footer copy and the index `submissions` stat label in `assets/app.js`, and added `TestSiteCopy` in `tests/test_data.py`.
 
 ## Tasks (next, in priority order)
-* [ ] **Edit language on site** Don't explicitly reference "written for graduate students, etc". This is supposed to be a website. It's going to be weird to go to a website and the website tells you who it's written for
 * [ ] **Don't just use seed batch but use all** It shouldn't just include the seed batch but it should automatically fetch from the FDA sources all submissions
 * [ ] **Improve readability and user-friendliness** It's too hard to read. It should be good for a graduate student or even a smart undergrad. It's supposed to be pedagogical though not incomplete. 
 * [ ] **Ground the seed batch in source FDA PDFs:** retrieve the 510(k) Summary, De Novo Decision Summary, and PMA SSED PDFs for the 7 seed submissions, transcribe exact sample sizes, performance metrics with 95% CIs, reader/case counts, and non-inferiority margins, link the direct PDF URLs, and tighten each Missing Data Audit to only genuine document omissions. Verify the GE Critical Care Suite K-number entry first.
