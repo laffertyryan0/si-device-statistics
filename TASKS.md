@@ -39,6 +39,8 @@ The autonomous agent must programmatically retrieve, parse, and ground content u
 
 ## Tasks (next, in priority order)
 * [ ] **Edit language on site** Don't explicitly reference "written for graduate students, etc". This is supposed to be a website. It's going to be weird to go to a website and the website tells you who it's written for
+* [ ] **Don't just use seed batch but use all** It shouldn't just include the seed batch but it should automatically fetch from the FDA sources all submissions
+* [ ] **Improve readability and user-friendliness** It's too hard to read. It should be good for a graduate student or even a smart undergrad. It's supposed to be pedagogical though not incomplete. 
 * [ ] **Ground the seed batch in source FDA PDFs:** retrieve the 510(k) Summary, De Novo Decision Summary, and PMA SSED PDFs for the 7 seed submissions, transcribe exact sample sizes, performance metrics with 95% CIs, reader/case counts, and non-inferiority margins, link the direct PDF URLs, and tighten each Missing Data Audit to only genuine document omissions. Verify the GE Critical Care Suite K-number entry first.
 * [ ] **PDF text extraction & offline AI draft generation:** extend `scripts/ingest.py` to download and extract text from FDA summary PDFs into a local cache (outside published assets) and generate structured draft study guides via an offline LLM call for review before publishing.
 * [ ] **Incremental FDA catalog sync:** ingest the FDA AI-Enabled Medical Devices master CSV/Excel list, diff against `data/submissions.json`, and generate skeletons only for newly authorized devices (including De Novo).
