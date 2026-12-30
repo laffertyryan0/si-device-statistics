@@ -10,6 +10,7 @@ import os
 import tempfile
 import unittest
 import urllib.error
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -24,7 +25,76 @@ def _load(name, rel_path):
 
 
 validate_data = _load("validate_data", "scripts/validate_data.py")
+fda_catalog = _load("fda_catalog", "scripts/fda_catalog.py")
 ingest = _load("ingest", "scripts/ingest.py")
+
+
+def _build_minimal_xlsx_bytes():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(
+            "xl/workbook.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            '<sheets><sheet name="AI Devices" sheetId="1" r:id="rId1"/></sheets>'
+            "</workbook>",
+        )
+        zf.writestr(
+            "xl/_rels/workbook.xml.rels",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+            'Target="worksheets/sheet1.xml"/>'
+            "</Relationships>",
+        )
+        zf.writestr(
+            "xl/sharedStrings.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            "<si><t>FDA AI-Enabled Medical Devices</t></si>"
+            "<si><t>Submission Number</t></si>"
+            "<si><t>Device</t></si>"
+            "<si><t>Company</t></si>"
+            "<si><t>Panel (lead)</t></si>"
+            "<si><t>Date of Final Decision</t></si>"
+            "<si><t>K240999</t></si>"
+            "<si><t>NeuroScan AI</t></si>"
+            "<si><t>BrainCo</t></si>"
+            "<si><t>Radiology</t></si>"
+            "<si><t>P230010/S002</t></si>"
+            "</sst>",
+        )
+        zf.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            "<sheetData>"
+            '<row r="1"><c r="A1" t="s"><v>0</v></c></row>'
+            '<row r="2">'
+            '<c r="A2" t="s"><v>1</v></c>'
+            '<c r="B2" t="s"><v>2</v></c>'
+            '<c r="C2" t="s"><v>3</v></c>'
+            '<c r="D2" t="s"><v>4</v></c>'
+            '<c r="E2" t="s"><v>5</v></c>'
+            "</row>"
+            '<row r="3">'
+            '<c r="A3" t="s"><v>6</v></c>'
+            '<c r="B3" t="s"><v>7</v></c>'
+            '<c r="C3" t="s"><v>8</v></c>'
+            '<c r="D3" t="s"><v>9</v></c>'
+            '<c r="E3"><v>45397</v></c>'
+            "</row>"
+            '<row r="4">'
+            '<c r="A4" t="s"><v>10</v></c>'
+            '<c r="B4" t="inlineStr"><is><t>CardioPMA</t></is></c>'
+            '<c r="C4" t="inlineStr"><is><t>HeartLabs</t></is></c>'
+            '<c r="D4" t="inlineStr"><is><t>Cardiovascular</t></is></c>'
+            '<c r="E4" t="inlineStr"><is><t>06/01/2024</t></is></c>'
+            "</row>"
+            "</sheetData></worksheet>",
+        )
+    return buf.getvalue()
 
 
 class TestSubmissionsData(unittest.TestCase):
@@ -47,11 +117,19 @@ class TestSubmissionsData(unittest.TestCase):
         self.assertGreaterEqual(len({d["specialty"] for d in self.subs}), 4)
 
     def test_every_page_has_deep_dive_audit_and_guidance(self):
+        detailed_guides = 0
         for d in self.subs:
-            self.assertTrue(d["deepDives"], d["id"])
             self.assertTrue(d["missingDataAudit"], d["id"])
             self.assertTrue(d["reproducibilityChecklist"], d["id"])
             self.assertTrue(d["guidance"], d["id"])
+            is_catalog_skeleton = any(
+                m.get("slug") == "pending-pdf-review"
+                for m in d.get("statisticalMethods", [])
+            )
+            if not is_catalog_skeleton:
+                self.assertTrue(d["deepDives"], d["id"])
+                detailed_guides += 1
+        self.assertGreaterEqual(detailed_guides, 7)
 
     def test_validator_rejects_unflagged_missing_ci(self):
         bad = copy.deepcopy(self.data)
@@ -78,10 +156,16 @@ class TestSubmissionsData(unittest.TestCase):
         bad["submissions"][0]["missingDataAudit"] = []
         self.assertTrue(validate_data.validate(bad))
 
-    def test_validator_rejects_secret_like_token(self):
+    def test_validator_rejects_secret_like_token_and_allows_redacted(self):
         bad = copy.deepcopy(self.data)
         bad["submissions"][0]["indications"] = "api_key=supersecret123456"
         self.assertTrue(validate_data.validate(bad))
+
+        ok = copy.deepcopy(self.data)
+        ok["submissions"][0]["missingDataAudit"].append(
+            "Fetched https://api.fda.gov/device/pma.json?api_key=REDACTED"
+        )
+        self.assertEqual(validate_data.validate(ok), [])
 
     def test_validator_accepts_pma_supplement_and_rejects_invalid_number(self):
         ok = copy.deepcopy(self.data)
@@ -124,6 +208,9 @@ class TestSubmissionsData(unittest.TestCase):
             self.assertIsNone(entry["studyDesign"]["sampleSize"])
             self.assertEqual(entry["performance"], [])
             self.assertTrue(entry["missingDataAudit"])
+            self.assertEqual(
+                entry["statisticalMethods"][0]["slug"], "pending-pdf-review"
+            )
         self.assertIn("pmn.cfm?ID=K210001", s510["summaryUrl"])
         self.assertIn("pma.cfm?id=P210002", spma["summaryUrl"])
         self.assertIn("denovo.cfm?ID=DEN220010", sden["summaryUrl"])
@@ -206,7 +293,9 @@ class TestSubmissionsData(unittest.TestCase):
             }
 
         def failing_pma(_pma_num):
-            raise RuntimeError("HTTP 429 fetching https://api.fda.gov/device/pma.json?api_key=TOPSECRET")
+            raise RuntimeError(
+                "HTTP 429 fetching https://api.fda.gov/device/pma.json?api_key=TOPSECRET"
+            )
 
         updated, stats = ingest.sync_catalog_into_data(
             data,
@@ -224,7 +313,7 @@ class TestSubmissionsData(unittest.TestCase):
         self.assertEqual(len(stats["enrichmentErrors"]), 1)
         self.assertNotIn("TOPSECRET", stats["enrichmentErrors"][0])
         self.assertIn("REDACTED", stats["enrichmentErrors"][0])
-        self.assertEqual(stats["remainingNew"], 1)  # BADID remains unvisited due to limit=3
+        self.assertEqual(stats["remainingNew"], 1)
 
         by_id = {d["id"]: d for d in updated["submissions"]}
         self.assertEqual(by_id["k230001"]["deviceName"], "Enriched Device Name")
@@ -291,6 +380,81 @@ class TestSubmissionsData(unittest.TestCase):
                 any(d["submissionNumber"] == "K240123" for d in after_write["submissions"])
             )
             self.assertEqual(validate_data.validate(after_write), [])
+
+
+class TestFdaCatalogParser(unittest.TestCase):
+    def test_parse_xlsx_with_shared_strings_inline_str_and_serial_dates(self):
+        raw = _build_minimal_xlsx_bytes()
+        entries = fda_catalog.parse_catalog_bytes(
+            raw,
+            source="https://www.fda.gov/media/178541/download?attachment",
+            filename="https://www.fda.gov/media/178541/download?attachment",
+        )
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(entries[0]["submissionNumber"], "K240999")
+        self.assertEqual(entries[0]["pathway"], "510(k)")
+        self.assertEqual(entries[0]["deviceName"], "NeuroScan AI")
+        self.assertEqual(entries[0]["decisionDate"], "2024-04-15")
+        self.assertEqual(entries[1]["submissionNumber"], "P230010S002")
+        self.assertEqual(entries[1]["pathway"], "PMA")
+        self.assertEqual(entries[1]["decisionDate"], "2024-06-01")
+
+    def test_extract_download_links_prefers_excel_and_drupal_media(self):
+        html = """
+        <html><body>
+          <a href="/media/111111/download">Guidance Document (PDF)</a>
+          <a href="/media/178541/download?attachment">Download AI-Enabled Devices List (Excel / XLSX)</a>
+          <a href="/files/ai_devices.csv">CSV export</a>
+        </body></html>
+        """
+        links = fda_catalog.extract_download_links(html)
+        self.assertEqual(len(links), 2)
+        self.assertIn("/media/178541/download?attachment", links[0])
+        self.assertTrue(links[1].endswith("/files/ai_devices.csv"))
+
+    def test_parse_json_xml_and_html_table_fallbacks(self):
+        json_raw = json.dumps(
+            {
+                "devices": [
+                    {
+                        "Submission Number": "DEN240011",
+                        "Device": "RetinaNova",
+                        "Company": "NovaMed",
+                        "Panel (lead)": "Ophthalmic",
+                        "Date of Final Decision": "April 15, 2024",
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        j_entries = fda_catalog.parse_catalog_bytes(json_raw, filename="list.json")
+        self.assertEqual(j_entries[0]["submissionNumber"], "DEN240011")
+        self.assertEqual(j_entries[0]["pathway"], "De Novo")
+        self.assertEqual(j_entries[0]["decisionDate"], "2024-04-15")
+
+        xml_raw = (
+            "<catalog><device>"
+            "<SubmissionNumber>K241001</SubmissionNumber>"
+            "<DeviceName>LungCAD</DeviceName>"
+            "<Company>PulmoAI</Company>"
+            "<Specialty>Radiology</Specialty>"
+            "<DecisionDate>20240520</DecisionDate>"
+            "</device></catalog>"
+        ).encode("utf-8")
+        x_entries = fda_catalog.parse_catalog_bytes(xml_raw, filename="list.xml")
+        self.assertEqual(x_entries[0]["submissionNumber"], "K241001")
+        self.assertEqual(x_entries[0]["decisionDate"], "2024-05-20")
+
+        html_raw = (
+            "<html><body><table>"
+            "<tr><th>Submission Number</th><th>Device</th><th>Company</th>"
+            "<th>Panel (lead)</th><th>Date of Final Decision</th></tr>"
+            "<tr><td>K241234</td><td>BoneAI</td><td>OrthoLabs</td>"
+            "<td>Radiology</td><td>05/02/2024</td></tr>"
+            "</table></body></html>"
+        ).encode("utf-8")
+        h_entries = fda_catalog.parse_catalog_bytes(html_raw, filename="page.html")
+        self.assertEqual(h_entries[0]["submissionNumber"], "K241234")
+        self.assertEqual(h_entries[0]["decisionDate"], "2024-05-02")
 
 
 class TestSiteCopy(unittest.TestCase):

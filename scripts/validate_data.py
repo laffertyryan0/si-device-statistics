@@ -17,7 +17,9 @@ from pathlib import Path
 PATHWAYS = {"510(k)", "De Novo", "PMA"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SUBMISSION_RE = re.compile(r"^(K|DEN|P)\d{4,7}(S\d{1,4})?$")
-SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*\S+)", re.I)
+SECRET_RE = re.compile(
+    r"(sk-[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*(?!REDACTED\b)\S+)", re.I
+)
 REQUIRED = [
     "id",
     "submissionNumber",
