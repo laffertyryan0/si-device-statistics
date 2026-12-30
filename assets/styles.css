@@ -90,9 +90,13 @@ a {
 
 .controls {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin: 18px 0 10px;
+}
+
+.controls .search-field {
+  grid-column: span 2;
 }
 
 .controls label {
@@ -115,6 +119,10 @@ a {
 @media (max-width: 760px) {
   .controls {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .controls .search-field {
+    grid-column: span 2;
   }
 }
 
@@ -141,11 +149,32 @@ a {
   background: #eef4fc;
 }
 
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 40px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 18px;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #094b8e;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
-  margin: 16px 0 40px;
+  margin: 16px 0 28px;
 }
 
 .card {
@@ -175,6 +204,7 @@ a {
   background: #e3eefb;
   color: #0b3f78;
   margin-right: 6px;
+  margin-bottom: 4px;
 }
 
 .badge.pma {
@@ -185,6 +215,18 @@ a {
 .badge.denovo {
   background: #e6f7ee;
   color: #14532d;
+}
+
+.badge.guide {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #bae6fd;
+}
+
+.badge.catalog {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
 
 .tag {

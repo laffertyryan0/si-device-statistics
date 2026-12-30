@@ -1,6 +1,6 @@
 # FDA AI/SI Device Validation Atlas
 
-An appealing, static-first educational web application for graduate-level statisticians, biostatistics students, and regulatory professionals to learn the statistical methodologies, trial designs, and FDA regulatory frameworks needed to reproduce validation studies behind FDA-authorized Super Intelligence (SI) / AI-enabled medical devices.
+A static-first educational web application exploring the statistical methodologies, trial designs, and FDA regulatory frameworks needed to understand and reproduce validation studies behind FDA-authorized Super Intelligence (SI) / AI-enabled medical devices.
 
 Each FDA submission has a dedicated study-guide page with:
 - **Overview & Regulatory Pathway** (510(k), De Novo, or PMA)
@@ -12,14 +12,14 @@ Each FDA submission has a dedicated study-guide page with:
 - **Missing Data Audit** (explicitly flagging omitted or not-yet-transcribed sample sizes, CIs, and margins)
 - **Relevant FDA Guidance** links
 
-**Grounding rule:** numerical sample sizes and performance estimates are displayed only after transcription from the linked FDA 510(k) Summary, De Novo Decision Summary, or PMA SSED PDF. The seed catalog intentionally omits unverified numbers rather than imputing them.
+**Grounding rule:** numerical sample sizes and performance estimates are displayed only after transcription from the linked FDA 510(k) Summary, De Novo Decision Summary, or PMA SSED PDF. Unverified numbers are explicitly audited rather than imputed.
 
 ## Features
 
 - **100% static & zero recurring cost:** plain HTML/CSS/JS + cached `data/submissions.json`. No backend server, no database, and no runtime LLM or openFDA calls per visitor.
-- **Search & multi-facet filters:** full-text search plus filters by specialty, regulatory pathway, decision year, and statistical method, with clickable method tags across submissions.
-- **Representative seed batch:** 7 submissions spanning 510(k), De Novo, and PMA across Ophthalmology, Neurology, Radiology, Cardiovascular, Gastroenterology, and Pathology.
-- **Offline ingestion & grounding validator:** Python 3 stdlib-only scripts (`scripts/ingest.py`, `scripts/validate_data.py`) to pull openFDA 510(k) and PMA metadata into schema-valid skeleton study guides and enforce schema + grounding rules.
+- **Full-catalog search, filtering & pagination:** precomputed full-text search, filters by coverage (`Detailed study guides` vs. `Catalog records`), specialty, regulatory pathway, decision year, and statistical method, sorting, clickable method tags, and incremental pagination built to stay responsive across 1,000+ FDA submissions.
+- **Representative seed batch + FDA catalog sync:** ships with 7 detailed study-guide scaffolds spanning 510(k), De Novo, and PMA across 6 specialties, plus a stdlib-only offline sync pipeline to import the entire FDA AI-Enabled Medical Devices catalog (`.xlsx`, `.csv`, `.tsv`, `.xml`, `.json`, or HTML table fallback).
+- **Offline ingestion & grounding validator:** Python 3 stdlib-only scripts (`scripts/fda_catalog.py`, `scripts/ingest.py`, `scripts/validate_data.py`) to fetch/parse FDA catalog files, optionally enrich 510(k) and PMA records via openFDA, and enforce schema + grounding rules.
 
 ## Quick start
 
@@ -33,7 +33,19 @@ Opening `index.html` directly via `file://` will fail because browsers block `fe
 
 ## Offline data pipeline
 
-1. **Fetch metadata:** run `python3 scripts/ingest.py --openfda-510k K183182` or `--openfda-pma P200003` to append a schema-valid skeleton entry to `data/submissions.json`. An optional `OPENFDA_API_KEY` is read from the environment only (see `env.example`; copy to `.env` locally and never commit `.env`).
+1. **Sync the full FDA AI-enabled medical devices catalog:**
+   ```bash
+   # Auto-discover and download the current FDA catalog into data/submissions.json
+   python3 scripts/ingest.py --sync-catalog [--enrich-openfda] [--limit N] [--dry-run]
+
+   # Or import from a locally downloaded FDA Excel/CSV/XML/JSON file
+   python3 scripts/ingest.py --catalog-file path/to/fda_ai_devices.xlsx [--enrich-openfda] [--dry-run]
+
+   # Or ingest a single 510(k) or PMA record from openFDA
+   python3 scripts/ingest.py --openfda-510k K183182
+   python3 scripts/ingest.py --openfda-pma P200003
+   ```
+   Optional `OPENFDA_API_KEY` is read from the environment only (see `env.example`; copy to `.env` locally and never commit `.env`).
 2. **Ground in FDA PDFs:** retrieve the 510(k) Summary, De Novo Decision Summary, or PMA SSED PDF, transcribe study design, sample size, and performance estimates *with 95% CIs*, and document any omissions in `missingDataAudit`.
 3. **Validate:** run `python3 scripts/validate_data.py` and `python3 -m unittest discover -s tests -v`.
 4. **Publish:** commit `data/submissions.json`; no build step is required.
@@ -42,9 +54,10 @@ Opening `index.html` directly via `file://` will fail because browsers block `fe
 
 | Component | File(s) |
 | --- | --- |
-| Static UI (index, filters, hash-routed study pages, droppers, KaTeX) | `index.html`, `assets/app.js`, `assets/styles.css` |
-| Version-controlled study-guide dataset | `data/submissions.json` |
-| Offline openFDA ingestion & schema/grounding validator (stdlib only) | `scripts/ingest.py`, `scripts/validate_data.py` |
+| Static UI (index, filters, pagination, hash-routed study pages, droppers, KaTeX) | `index.html`, `assets/app.js`, `assets/styles.css` |
+| Version-controlled study-guide & catalog dataset | `data/submissions.json` |
+| Stdlib FDA catalog discovery & multi-format parser (`.xlsx`/`.csv`/`.xml`/`.json`/HTML) | `scripts/fda_catalog.py` |
+| Offline openFDA & catalog sync ingestion + schema/grounding validator (stdlib only) | `scripts/ingest.py`, `scripts/validate_data.py` |
 | Automated tests (`unittest` / `pytest` compatible) | `tests/test_data.py` |
 | Environment variable template & GitHub Pages marker | `env.example`, `.nojekyll` |
 
@@ -55,7 +68,7 @@ Opening `index.html` directly via `file://` will fail because browsers block `fe
 
 ## Limitations
 
-Seed entries are educational study-guide scaffolds awaiting PDF transcription of exact sample sizes and performance estimates (flagged in each entry's Missing Data Audit). Educational resource only; not regulatory advice.
+Synced catalog entries and seed scaffolds await PDF transcription of exact sample sizes and performance estimates (flagged in each entry's Missing Data Audit). Educational resource only; not regulatory advice.
 
 <!-- AUTONOMOUS_BUILDER_GUIDE: Keep this marker and the guide below intact. -->
 

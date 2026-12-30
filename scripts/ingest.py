@@ -132,10 +132,12 @@ def _make_skeleton(
         },
         "statisticalMethods": [
             {
-                "slug": "roc-auc",
-                "name": "ROC / AUC",
-                "description": "TODO: replace with the statistical methods actually reported in the FDA summary.",
-                "formula": "\\mathrm{AUC}=P(S_{+} > S_{-})",
+                "slug": "pending-pdf-review",
+                "name": "Pending FDA PDF review",
+                "description": (
+                    f"Statistical methods have not yet been transcribed from the {norm_sub} "
+                    "FDA summary PDF."
+                ),
             }
         ],
         "performance": [],
@@ -299,14 +301,25 @@ def fetch_catalog_entries(url=fda_catalog.DEFAULT_FDA_LIST_PAGE, discover=True):
         links = fda_catalog.extract_download_links(
             raw.decode("utf-8-sig", errors="replace"), base_url=url
         )
-        if not links:
-            raise RuntimeError(
-                f"No downloadable catalog links found on {fda_catalog.redact_api_key(url)}"
-            )
-        download_url = links[0]
-        raw, _ = fda_catalog.fetch_url_bytes(download_url)
-        return fda_catalog.parse_catalog_bytes(
-            raw, source=download_url, filename=download_url
+        for download_url in links:
+            try:
+                dl_raw, _ = fda_catalog.fetch_url_bytes(download_url)
+                entries = fda_catalog.parse_catalog_bytes(
+                    dl_raw, source=download_url, filename=download_url
+                )
+                if entries:
+                    return entries
+            except (OSError, ValueError, RuntimeError):
+                continue
+
+        table_entries = fda_catalog.parse_catalog_bytes(
+            raw, source=url, filename="page.html"
+        )
+        if table_entries:
+            return table_entries
+        raise RuntimeError(
+            "No downloadable catalog links or parseable device table found on "
+            f"{fda_catalog.redact_api_key(url)}"
         )
     return fda_catalog.parse_catalog_bytes(raw, source=url, filename=url)
 
